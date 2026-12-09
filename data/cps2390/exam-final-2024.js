@@ -294,6 +294,7 @@
     },
     {
       id: "cps2390-fin24-q05", unitId: "ch3", category: "instructor", type: "short", input: false,
+      image: "assets/questions/cps2390-fin24-q05.png",
       stem: "电路题：一个带 select 线 S 的存储单元。当 S = 0 时，输出 Z 与输入 A 有什么关系？当 S = 1 时，Z 又是什么？",
       reference: "S = 0 时 Z = A（透明）；S = 1 时 Z 保持之前的值（存储）。",
       explanation: "这是电平敏感的 D latch：使能时跟随输入，禁止时保持上一次状态。",
@@ -301,6 +302,7 @@
     },
     {
       id: "cps2390-fin24-q06", unitId: "ch3", category: "instructor", type: "short", input: false,
+      image: "assets/questions/cps2390-fin24-q06.png",
       stem: "比较器题：设计 1 位比较器，输入 A、B，输出 G（A>B）、E（A=B）、L（A<B）。写出真值表并给出 G、E、L 的表达式。",
       reference: "真值表：00→G0 E1 L0；01→G0 E0 L1；10→G1 E0 L0；11→G0 E1 L0。表达式：G = A·B'；E = A·B + A'·B'；L = A'·B。",
       explanation: "逐行比较 A 与 B；E 可用 XNOR 实现，G 与 L 分别是两种不等情形。",

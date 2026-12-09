@@ -14,7 +14,8 @@
     examRatio: {
       core: 0.8,
       coreUnits: ["ch6", "ch7", "ch8", "ch9"],
-      label: "考试配比（80% Ch6–9 / 20% Ch1–5）"
+      label: "考试配比（80% Ch6–9 / 20% Ch1–5）",
+      labelEn: "Exam ratio (80% Ch6–9 / 20% Ch1–5)"
     },
     lastScope: "LC-3 ISA · Assembly · Data Structures · I/O · TRAP · Interrupts"
   });

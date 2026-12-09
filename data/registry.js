@@ -58,7 +58,7 @@
     unitCount: 13,
     accent: "#8b7cf6",
     dataPath: "data/cps2232",
-    files: ["meta.js", "units.js", "questions.js", "mock-extra.js", "exam-2526f.js", "exam-2324s.js", "instructor-bank.js", "short-fill.js", "short-essay.js"]
+    files: ["meta.js", "units.js", "questions.js", "mock-extra.js", "exam-2526f.js", "exam-2324s.js", "instructor-bank.js", "instructor-bank-extra.js", "short-fill.js", "short-fill-extra.js", "short-essay.js", "short-essay-extra.js", "i18n-en.js", "i18n-zh-exams.js", "i18n-zh-bank.js", "i18n-zh-fill.js", "i18n-zh-essay.js", "i18n-en-exp-exams.js", "i18n-en-exp-bank.js", "i18n-en-exp-fill.js", "i18n-en-exp-essay.js", "i18n-en-ref.js", "i18n-en-fix.js"]
   });
 
   Hub.registerCourse({
@@ -70,6 +70,6 @@
     unitCount: 9,
     accent: "#38bdf8",
     dataPath: "data/cps2390",
-    files: ["meta.js", "units.js", "questions.js", "exam-final-2024.js", "exam-midterm-2024.js", "exam-midterm-2017.js"]
+    files: ["meta.js", "units.js", "questions.js", "exam-final-2024.js", "exam-midterm-2024.js", "exam-midterm-2017.js", "mock-code.js", "i18n-a.js", "i18n-b.js", "i18n-en-exp-a.js", "i18n-en-exp-b.js", "i18n-mock-code.js"]
   });
 })();

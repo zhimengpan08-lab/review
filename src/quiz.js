@@ -14,12 +14,14 @@
   }
 
   function categoryName(category) {
-    return category === "instructor" ? "原题" : "模拟题";
+    return Hub.I18n ? Hub.I18n.t(category === "instructor" ? "catInstructor" : "catCourseware") : (category === "instructor" ? "原题" : "模拟题");
   }
 
   function typeName(question) {
-    if (question.type !== "short") return "选择题";
-    return question.input === false ? "简答/大题" : "填空题";
+    if (question.type !== "short") return Hub.I18n ? Hub.I18n.t("typeChoice") : "选择题";
+    return question.input === false
+      ? (Hub.I18n ? Hub.I18n.t("typeEssay") : "简答/大题")
+      : (Hub.I18n ? Hub.I18n.t("typeFill") : "填空题");
   }
 
   function imagePreviewMarkup(images, removable) {
@@ -32,6 +34,7 @@
   function renderQuiz(root, data, presetMode) {
     const esc = Hub.Views.esc;
     const courseId = data.meta.id;
+    const T = (key, vars) => (Hub.I18n ? Hub.I18n.t(key, vars) : key);
     let session = null;
 
     function eligibleQuestions(config) {
@@ -70,20 +73,20 @@
       const categories = [...new Set(data.questions.map((question) => question.category))];
       const ratio = data.meta.examRatio;
       const initialMode = presetMode === "wrong" ? "wrong" : (ratio ? "exam" : "random");
-      const modeOptions = `<option value="random">随机练习</option><option value="sequence">全部顺序</option><option value="wrong">只刷错题</option>${ratio ? `<option value="exam">${Hub.Views.esc(ratio.label || "考试配比")}</option>` : ""}`;
-      root.innerHTML = `<div class="quiz-shell"><div class="page-heading"><div><span class="section-kicker">Practice setup</span><h1>配置本次练习</h1><p>按当前薄弱点选择范围。作答后立即显示解析与课件来源。</p></div></div>
+      const modeOptions = `<option value="random">${esc(T("modeRandom"))}</option><option value="sequence">${esc(T("modeSequence"))}</option><option value="wrong">${esc(T("modeWrong"))}</option>${ratio ? `<option value="exam">${esc(Hub.I18n && Hub.I18n.lang === "en" ? (ratio.labelEn || ratio.label || "Exam ratio") : (ratio.label || "考试配比"))}</option>` : ""}`;
+      root.innerHTML = `<div class="quiz-shell"><div class="page-heading"><div><span class="section-kicker">${esc(T("configKicker"))}</span><h1>${esc(T("configTitle"))}</h1><p>${esc(T("configSubtitle"))}</p></div></div>
         <form id="quiz-form" class="card quiz-config">
           <div class="form-grid">
-            <div class="field"><label for="quiz-unit">知识范围</label><select id="quiz-unit"><option value="all">全部单元</option>${data.units.map((unit) => `<option value="${esc(unit.id)}">${esc(unit.number)} · ${esc(unit.title)}</option>`).join("")}</select></div>
-            <div class="field"><label for="quiz-mode">练习模式</label><select id="quiz-mode">${modeOptions}</select><span class="field-help">错题重练中答对会自动移出错题本</span></div>
-            <div class="field"><label for="quiz-category">题目来源</label><select id="quiz-category"><option value="all">全部来源</option>${categories.map((category) => `<option value="${esc(category)}">${esc(categoryName(category))}</option>`).join("")}</select><span class="field-help">原题为老师试卷与题库，模拟题按考点仿写</span></div>
-            <div class="field"><label for="quiz-type">题型</label><select id="quiz-type"><option value="all">全部题型</option><option value="single">选择题</option><option value="short">填空 / 简答</option></select><span class="field-help">填空和简答需自评对错</span></div>
-            <div class="field"><label for="quiz-count">题目数量</label><input id="quiz-count" type="number" min="1" step="1" value="10" required><span id="count-help" class="field-help"></span></div>
+            <div class="field"><label for="quiz-unit">${esc(T("unitLabel"))}</label><select id="quiz-unit"><option value="all">${esc(T("allUnits"))}</option>${data.units.map((unit) => `<option value="${esc(unit.id)}">${esc(unit.number)} · ${esc(Hub.I18n ? Hub.I18n.unitName(data, unit.id) : unit.title)}</option>`).join("")}</select></div>
+            <div class="field"><label for="quiz-mode">${esc(T("modeLabel"))}</label><select id="quiz-mode">${modeOptions}</select><span class="field-help">${esc(T("modeWrongHelp"))}</span></div>
+            <div class="field"><label for="quiz-category">${esc(T("categoryLabel"))}</label><select id="quiz-category"><option value="all">${esc(T("allSources"))}</option>${categories.map((category) => `<option value="${esc(category)}">${esc(categoryName(category))}</option>`).join("")}</select><span class="field-help">${esc(T("categoryHelp"))}</span></div>
+            <div class="field"><label for="quiz-type">${esc(T("typeLabel"))}</label><select id="quiz-type"><option value="all">${esc(T("allTypes"))}</option><option value="single">${esc(T("typeSingle"))}</option><option value="short">${esc(T("typeShort"))}</option></select><span class="field-help">${esc(T("typeHelp"))}</span></div>
+            <div class="field"><label for="quiz-count">${esc(T("countLabel"))}</label><input id="quiz-count" type="number" min="1" step="1" value="10" required><span id="count-help" class="field-help"></span></div>
           </div>
-          <div class="check-list"><label class="check-label"><input id="shuffle-questions" type="checkbox" checked> 题目乱序</label><label class="check-label"><input id="shuffle-options" type="checkbox"> 选项乱序</label></div>
-          <div class="quiz-summary"><span id="pool-summary"></span><span>当前错题：${Object.keys(Storage.getWrong(courseId)).length} 道</span></div>
+          <div class="check-list"><label class="check-label"><input id="shuffle-questions" type="checkbox" checked> ${esc(T("shuffleQuestions"))}</label><label class="check-label"><input id="shuffle-options" type="checkbox"> ${esc(T("shuffleOptions"))}</label></div>
+          <div class="quiz-summary"><span id="pool-summary"></span><span>${esc(T("wrongNow"))}${esc(T("colon"))}${Object.keys(Storage.getWrong(courseId)).length}</span></div>
           <div id="quiz-empty"></div>
-          <div class="button-row"><button id="start-quiz" class="btn btn-primary" type="submit">开始练习 <span aria-hidden="true">→</span></button><a class="btn btn-ghost" href="#/course/${courseId}">返回课程</a></div>
+          <div class="button-row"><button id="start-quiz" class="btn btn-primary" type="submit">${esc(T("start"))} <span aria-hidden="true">→</span></button><a class="btn btn-ghost" href="#/course/${courseId}">${esc(T("backCourse"))}</a></div>
         </form></div>`;
 
       const form = root.querySelector("#quiz-form");
@@ -114,12 +117,18 @@
         count.max = String(Math.max(1, pool.length));
         if (Number(count.value) > pool.length) count.value = String(Math.max(1, pool.length));
         if (mode.value === "wrong" && pool.length && presetMode === "wrong") count.value = String(pool.length);
-        root.querySelector("#count-help").textContent = pool.length ? `当前可选 1–${pool.length} 题` : "当前范围没有题目";
+        root.querySelector("#count-help").textContent = pool.length
+          ? (Hub.I18n && Hub.I18n.lang === "en" ? `Available 1–${pool.length}` : `当前可选 1–${pool.length} 题`)
+          : (Hub.I18n && Hub.I18n.lang === "en" ? "No questions in this scope" : "当前范围没有题目");
         root.querySelector("#pool-summary").textContent = mode.value === "exam" && pool.length
-          ? `匹配 ${pool.length} 题 · 按 80% Ch6–9 / 20% Ch1–5 抽取`
-          : `匹配 ${pool.length} 题 · 本次最多 ${Math.min(Number(count.value) || 0, pool.length)} 题`;
+          ? (Hub.I18n && Hub.I18n.lang === "en"
+            ? `${pool.length} matched · drawn at 80% Ch6–9 / 20% Ch1–5`
+            : `匹配 ${pool.length} 题 · 按 80% Ch6–9 / 20% Ch1–5 抽取`)
+          : (Hub.I18n && Hub.I18n.lang === "en"
+            ? `${pool.length} matched · this session up to ${Math.min(Number(count.value) || 0, pool.length)}`
+            : `匹配 ${pool.length} 题 · 本次最多 ${Math.min(Number(count.value) || 0, pool.length)} 题`);
         startButton.disabled = pool.length === 0;
-        root.querySelector("#quiz-empty").innerHTML = pool.length ? "" : `<div class="empty-state" style="padding:20px"><h3>当前没有可练习题</h3><p>${mode.value === "wrong" ? "这个范围内还没有错题，可先完成普通练习。" : "请更换单元或题目来源。"}</p></div>`;
+        root.querySelector("#quiz-empty").innerHTML = pool.length ? "" : `<div class="empty-state" style="padding:20px"><h3>${esc(T("noQuestions"))}</h3><p>${esc(mode.value === "wrong" ? T("noQuestionsWrong") : T("noQuestionsHint"))}</p></div>`;
       }
 
       [unit, mode, category, type].forEach((control) => control.addEventListener("change", () => {
@@ -162,11 +171,18 @@
       const answered = Boolean(answer);
       const progress = (session.current + (answered ? 1 : 0)) / session.questions.length * 100;
       const isShort = question.type === "short";
+      const view = Hub.I18n
+        ? Hub.I18n.content(question, data)
+        : { stem: question.stem, options: question.options, explanation: question.explanation, reference: question.reference };
+      const optionText = (id, fallback) => {
+        const found = view.options && view.options.find((item) => item.id === id);
+        return found ? found.text : fallback;
+      };
       const options = isShort ? "" : question.displayOptions.map((option, index) => {
         const isCorrect = answered && option.id === question.answer;
         const isWrong = answered && option.id === answer.selectedId && !answer.correct;
         return `<button class="option ${isCorrect ? "correct" : ""} ${isWrong ? "wrong" : ""}" type="button" data-option="${esc(option.id)}" ${answered ? "disabled" : ""}>
-          <span class="option-letter">${String.fromCharCode(65 + index)}</span><span>${esc(option.text)}</span>
+          <span class="option-letter">${String.fromCharCode(65 + index)}</span><span>${esc(optionText(option.id, option.text))}</span>
         </button>`;
       }).join("");
       const correctOption = isShort ? null : question.options.find((option) => option.id === question.answer);
@@ -174,24 +190,25 @@
       const shortImages = isShort ? (session.images[question.id] || []) : [];
 
       root.innerHTML = `<div class="quiz-shell">
-        <div class="quiz-top"><span>第 ${session.current + 1} / ${session.questions.length} 题 · ${esc(Hub.Views.unitName(data, question.unitId))}</span><span>当前答对 ${session.score} 题</span></div>
-        <div class="progress-track" role="progressbar" aria-label="练习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><div class="progress-bar" style="width:${progress}%"></div></div>
+        <div class="quiz-top"><span>${esc(T("questionOf", { n: session.current + 1, total: session.questions.length }))} · ${esc(Hub.I18n ? Hub.I18n.unitName(data, question.unitId) : Hub.Views.unitName(data, question.unitId))}</span><span>${esc(T("scoreNow"))} ${session.score}${esc(T("scoreUnit"))}</span></div>
+        <div class="progress-track" role="progressbar" aria-label="practice progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><div class="progress-bar" style="width:${progress}%"></div></div>
         <article class="card question-card"><span class="question-tag">${esc(categoryName(question.category))} · ${esc(typeName(question))} · ${esc(question.unitId)}</span>
-          <h1 class="question-stem">${esc(question.stem)}</h1>
+          <h1 class="question-stem">${esc(view.stem)}</h1>
+          ${view.image ? `<figure class="question-figure"><img src="${esc(view.image)}" alt="${esc(T("figureAlt"))}" loading="lazy"></figure>` : ""}
           ${isShort ? `<div class="short-answer">
-            ${answered ? `<div class="reference-box"><span class="section-kicker">参考答案</span><p class="reference-text">${esc(question.reference)}</p></div>` : `<textarea id="short-input" class="short-input" rows="${question.input === false ? 4 : 3}" placeholder="${question.input === false ? "写下你的答题要点，供 AI 点评（可留空）" : "可以先写下你的答案，再对照参考答案"}"></textarea>
-            <div class="answer-attach"><label class="btn btn-ghost btn-small attach-btn" for="answer-image">插入图片</label><input id="answer-image" class="sr-only" type="file" accept="image/*" multiple><span class="faint small">可点击选择、拖入或粘贴手写答案照片；AI 点评只读文字</span></div>`}
+            ${answered ? `<div class="reference-box"><span class="section-kicker">${esc(T("refAnswer"))}</span><p class="reference-text">${esc(view.reference)}</p></div>` : `<textarea id="short-input" class="short-input" rows="${question.input === false ? 4 : 3}" placeholder="${esc(question.input === false ? T("refPlaceholderShort") : T("refPlaceholderFill"))}"></textarea>
+            <div class="answer-attach"><label class="btn btn-ghost btn-small attach-btn" for="answer-image">${esc(T("insertImage"))}</label><input id="answer-image" class="sr-only" type="file" accept="image/*" multiple><span class="faint small">${esc(T("imageHint"))}</span></div>`}
             <div id="image-preview" class="image-preview">${imagePreviewMarkup(shortImages, !answered)}</div>
-            ${answered ? "" : `<div class="short-tools"><button id="reveal-answer" class="btn btn-ghost btn-small" type="button">查看参考答案</button><button id="ai-review" class="btn btn-ghost btn-small" type="button">AI 点评</button></div>
+            ${answered ? "" : `<div class="short-tools"><button id="reveal-answer" class="btn btn-ghost btn-small" type="button">${esc(T("revealReference"))}</button><button id="ai-review" class="btn btn-ghost btn-small" type="button">${esc(T("aiReview"))}</button></div>
             <div id="reference-box"></div><div id="ai-box"></div>`}
-          </div>` : `<div class="options" aria-label="答案选项">${options}</div>`}
+          </div>` : `<div class="options" aria-label="answer options">${options}</div>`}
           ${answered ? `<section id="answer-feedback" class="feedback ${answer.correct ? "correct" : "wrong"}" tabindex="-1" aria-live="polite">
-            <h3>${answer.correct ? (isShort ? "已记为答对" : "回答正确") : (isShort ? "已记为答错" : "回答错误")}</h3>
-            ${isShort ? `<p><strong>参考答案：</strong></p><p class="reference-text">${esc(question.reference)}</p>` : `<p><strong>正确答案：${String.fromCharCode(65 + correctLetter)}.</strong> ${esc(correctOption.text)}</p>`}
-            <p>${esc(question.explanation)}</p><span class="feedback-source">来源：${esc(question.source)}</span>
+            <h3>${esc(answer.correct ? (isShort ? T("savedCorrect") : T("answeredCorrect")) : (isShort ? T("savedWrong") : T("answeredWrong")))}</h3>
+            ${isShort ? `<p><strong>${esc(T("refAnswer"))}${esc(T("colon"))}</strong></p><p class="reference-text">${esc(view.reference)}</p>` : `<p><strong>${esc(T("correctAnswer"))}${esc(T("colon"))}${String.fromCharCode(65 + correctLetter)}.</strong> ${esc(optionText(question.answer, correctOption ? correctOption.text : ""))}</p>`}
+            <p>${esc(view.explanation)}</p><span class="feedback-source">${esc(T("answerSource"))}${esc(T("colon"))}${esc(question.source)}</span>
           </section>` : ""}
-          <div class="question-actions"><button id="quit-quiz" class="btn btn-ghost btn-small" type="button">退出本次练习</button>
-          ${answered ? `<button id="next-question" class="btn btn-primary" type="button">${session.current === session.questions.length - 1 ? "查看成绩" : "下一题"} <span aria-hidden="true">→</span></button>` : `<span class="faint small">${isShort ? "查看参考答案后自评对错" : "选择一个答案后查看解析"}</span>`}</div>
+          <div class="question-actions"><button id="quit-quiz" class="btn btn-ghost btn-small" type="button">${esc(T("quit"))}</button>
+          ${answered ? `<button id="next-question" class="btn btn-primary" type="button">${esc(session.current === session.questions.length - 1 ? T("viewResult") : T("next"))} <span aria-hidden="true">→</span></button>` : `<span class="faint small">${esc(isShort ? T("shortHint") : T("selectHint"))}</span>`}</div>
         </article></div>`;
 
       root.querySelectorAll("[data-option]").forEach((button) => {
@@ -202,10 +219,10 @@
         const box = root.querySelector("#ai-box");
         const input = root.querySelector("#short-input");
         aiButton.disabled = true;
-        box.innerHTML = '<p class="faint small">AI 正在点评，通常需要 10–30 秒…</p>';
+        box.innerHTML = `<p class="faint small">${esc(T("aiLoading"))}</p>`;
         try {
           const result = await Hub.AI.review(question, input ? input.value.trim() : "");
-          box.innerHTML = `<div class="reference-box ai-box"><span class="section-kicker">AI 参考点评 · ${esc(result.model)}</span><p class="reference-text">${esc(result.text)}</p><p class="faint small">AI 点评可能有误，请以参考答案和课件为准。</p></div>`;
+          box.innerHTML = `<div class="reference-box ai-box"><span class="section-kicker">${esc(T("aiReview"))} · ${esc(result.model)}</span><p class="reference-text">${esc(result.text)}</p><p class="faint small">${esc(T("aiDisclaimer"))}</p></div>`;
         } catch (error) {
           box.innerHTML = `<p class="error-text">${esc(error.message || String(error))}</p>`;
           aiButton.disabled = false;
@@ -213,9 +230,9 @@
       });
       const reveal = root.querySelector("#reveal-answer");
       if (reveal) reveal.addEventListener("click", () => {
-        root.querySelector("#reference-box").innerHTML = `<div class="reference-box"><span class="section-kicker">参考答案</span><p class="reference-text">${esc(question.reference)}</p></div>
-          <p class="faint small">对照参考答案，给自己的作答判分：</p>
-          <div class="button-row"><button id="judge-correct" class="btn btn-primary btn-small" type="button">我答对了</button><button id="judge-wrong" class="btn btn-ghost btn-small" type="button">我答错了</button></div>`;
+        root.querySelector("#reference-box").innerHTML = `<div class="reference-box"><span class="section-kicker">${esc(T("refAnswer"))}</span><p class="reference-text">${esc(view.reference)}</p></div>
+          <p class="faint small">${esc(T("judgePrompt"))}</p>
+          <div class="button-row"><button id="judge-correct" class="btn btn-primary btn-small" type="button">${esc(T("judgeCorrect"))}</button><button id="judge-wrong" class="btn btn-ghost btn-small" type="button">${esc(T("judgeWrong"))}</button></div>`;
         root.querySelector("#judge-correct").addEventListener("click", () => answerShort(true));
         root.querySelector("#judge-wrong").addEventListener("click", () => answerShort(false));
       });
@@ -237,7 +254,7 @@
           if (!list.length) return;
           const room = Math.max(0, 3 - store.length);
           if (!room) {
-            document.querySelector("#announcer").textContent = "每题最多放 3 张图片";
+            document.querySelector("#announcer").textContent = T("imgLimit");
             return;
           }
           let pending = Math.min(room, list.length);
@@ -247,7 +264,7 @@
           };
           list.slice(0, room).forEach((file) => {
             if (file.size > 8 * 1024 * 1024) {
-              document.querySelector("#announcer").textContent = "单张图片不能超过 8MB";
+              document.querySelector("#announcer").textContent = T("imgTooLarge");
               finishOne();
               return;
             }
@@ -257,7 +274,7 @@
               finishOne();
             };
             reader.onerror = () => {
-              document.querySelector("#announcer").textContent = "图片读取失败，请重试";
+              document.querySelector("#announcer").textContent = T("imgFail");
               finishOne();
             };
             reader.readAsDataURL(file);
@@ -293,7 +310,7 @@
         }
       }
       root.querySelector("#quit-quiz").addEventListener("click", () => {
-        if (window.confirm("退出后不会保存本次未完成的成绩，确定退出吗？")) renderConfig();
+        if (window.confirm(T("exitConfirm"))) renderConfig();
       });
       const next = root.querySelector("#next-question");
       if (next) next.addEventListener("click", () => {
@@ -311,7 +328,7 @@
       if (correct) session.score += 1;
       Storage.recordAnswer(courseId, question.id, correct, session.config.mode);
       document.dispatchEvent(new CustomEvent("studyhub:records"));
-      document.querySelector("#announcer").textContent = correct ? "回答正确" : "回答错误，请查看解析";
+      document.querySelector("#announcer").textContent = correct ? T("answeredCorrect") : T("answeredWrong");
       renderQuestion();
     }
 
@@ -322,7 +339,7 @@
       if (correct) session.score += 1;
       Storage.recordAnswer(courseId, question.id, correct, session.config.mode);
       document.dispatchEvent(new CustomEvent("studyhub:records"));
-      document.querySelector("#announcer").textContent = correct ? "已记为答对" : "已记为答错，请查看参考答案";
+      document.querySelector("#announcer").textContent = correct ? T("savedCorrect") : T("savedWrong");
       renderQuestion();
     }
 
@@ -344,12 +361,12 @@
         category: session.config.category
       });
       document.dispatchEvent(new CustomEvent("studyhub:records"));
-      const message = percent >= 90 ? "掌握得很扎实，可以保持错题重练。" : percent >= 70 ? "主体已经掌握，建议针对错题回看对应知识块。" : "建议先复习相关单元，再用小范围练习重新检验。";
-      const chips = [...byUnit.entries()].map(([unitId, result]) => `<span class="result-chip">${esc(Hub.Views.unitName(data, unitId))}：${result.correct} / ${result.total}</span>`).join("");
-      root.innerHTML = `<div class="quiz-shell"><section class="card result-card"><span class="section-kicker">Session complete</span><h1>本次练习完成</h1>
-        <div class="score-ring"><div><strong>${percent}%</strong><span>${session.score} / ${total} 正确</span></div></div>
+      const message = percent >= 90 ? T("msgHigh") : percent >= 70 ? T("msgMid") : T("msgLow");
+      const chips = [...byUnit.entries()].map(([unitId, result]) => `<span class="result-chip">${esc(Hub.I18n ? Hub.I18n.unitName(data, unitId) : Hub.Views.unitName(data, unitId))}${esc(T("colon"))}${result.correct} / ${result.total}</span>`).join("");
+      root.innerHTML = `<div class="quiz-shell"><section class="card result-card"><span class="section-kicker">${esc(T("sessionKicker"))}</span><h1>${esc(T("resultTitle"))}</h1>
+        <div class="score-ring"><div><strong>${percent}%</strong><span>${session.score} / ${total} ${esc(T("resultCorrect"))}</span></div></div>
         <p class="muted">${esc(message)}</p><div class="result-breakdown">${chips}</div>
-        <div class="button-row" style="justify-content:center"><button id="retry-quiz" class="btn btn-primary" type="button">按相同设置再练一次</button><a class="btn btn-ghost" href="#/records/${courseId}">查看错题与记录</a><a class="btn btn-ghost" href="#/course/${courseId}">返回课程</a></div>
+        <div class="button-row" style="justify-content:center"><button id="retry-quiz" class="btn btn-primary" type="button">${esc(T("retry"))}</button><a class="btn btn-ghost" href="#/records/${courseId}">${esc(T("viewRecords"))}</a><a class="btn btn-ghost" href="#/course/${courseId}">${esc(T("backCourse"))}</a></div>
       </section></div>`;
       root.querySelector("#retry-quiz").addEventListener("click", () => {
         const previous = session;
@@ -366,9 +383,17 @@
         };
         renderQuestion();
       });
-      document.querySelector("#announcer").textContent = `练习完成，正确率 ${percent}%`;
+      document.querySelector("#announcer").textContent = `${T("resultTitle")} ${percent}%`;
     }
 
+    if (root._quizLangHandler) document.removeEventListener("studyhub:lang", root._quizLangHandler);
+    root._quizLangHandler = () => {
+      const section = window.location.hash.replace(/^#/, "").split("/")[1];
+      if (section !== "quiz") return;
+      if (session) renderQuestion();
+      else renderConfig();
+    };
+    document.addEventListener("studyhub:lang", root._quizLangHandler);
     renderConfig();
   }
 

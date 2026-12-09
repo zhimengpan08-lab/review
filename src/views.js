@@ -45,7 +45,7 @@
     root.innerHTML = `<section class="hero">
       <p class="eyebrow">Your study workspace</p>
       <h1>把一门课，变成<br><span class="accent-text">清晰的复习路径。</span></h1>
-      <p>按学科整理知识、检索重点、完成练习，再把错题留在同一个地方。无需账号，打开就能开始。</p>
+      <p>按学科整理知识、检索重点、完成练习，再把错题留在同一个地方。登录后自动保存记录，打开即继续。</p>
     </section>
     <section aria-labelledby="subjects-title">
       <div class="section-heading"><div><span class="section-kicker">My subjects</span><h2 id="subjects-title">我的学科</h2></div><span class="muted small">${Hub.registry.length} 门已加入</span></div>
@@ -96,12 +96,12 @@
   }
 
   function unitMarkup(unit) {
-    const sections = unit.sections.map((section, index) => `<article class="card knowledge-section" data-search="${esc([section.title, ...section.points].join(" ").toLowerCase())}">
+    const sections = unit.sections.map((section, index) => `<article class="card knowledge-section section-clickable" role="button" tabindex="0" data-unit-id="${esc(unit.id)}" data-section-index="${index}" data-search="${esc([section.title, ...section.points].join(" ").toLowerCase())}" aria-label="查看 ${esc(section.title)} 详细内容">
       <span class="section-kicker">SECTION ${String(index + 1).padStart(2, "0")}</span>
       <h3>${esc(section.title)}</h3>
       <ul>${section.points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
       ${section.code ? `<span class="code-label">${esc(section.code.label)}</span><pre><code>${esc(section.code.content)}</code></pre>` : ""}
-      <span class="section-source">来源：${esc(section.source)}</span>
+      <div class="section-footer"><span class="section-source">来源：${esc(section.source)}</span><span class="section-more">查看详情 →</span></div>
     </article>`).join("");
     return `<section class="unit-content" data-unit="${esc(unit.id)}">
       <header class="card unit-intro">
@@ -115,6 +115,47 @@
       <section aria-label="${esc(unit.title)}词汇"><div class="section-heading"><div><span class="section-kicker">Glossary</span><h2>关键词汇</h2></div></div><div class="glossary-grid">${unit.glossary.map((item) => `<div class="glossary-item"><strong>${esc(item.term)}</strong><span>${esc(item.meaning)}</span></div>`).join("")}</div></section>
       <aside class="card quick-panel"><h3>考前速查</h3><ul class="quick-list">${unit.quick.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></aside>
     </section>`;
+  }
+
+  function sectionDetailMarkup(unit, section, sectionIndex, courseId) {
+    const related = unit._allQuestions || [];
+    const glossaryPreview = unit.glossary.slice(0, 8);
+    return `<div class="detail-overlay" data-close-detail>
+      <div class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <button class="detail-close" type="button" data-close-detail aria-label="关闭详情">✕</button>
+        <span class="section-kicker">${esc(unit.number)} · ${esc(unit.title)} · SECTION ${String(sectionIndex + 1).padStart(2, "0")}</span>
+        <h2 id="detail-title">${esc(section.title)}</h2>
+        <p class="detail-source">来源：${esc(section.source)}</p>
+
+        <div class="detail-block">
+          <h3>核心要点</h3>
+          <ul class="detail-points">${section.points.map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
+        </div>
+
+        ${section.code ? `<div class="detail-block"><h3>${esc(section.code.label)}</h3><pre class="detail-code"><code>${esc(section.code.content)}</code></pre></div>` : ""}
+
+        ${section.details ? `<div class="detail-block"><h3>深入讲解</h3><div class="detail-prose">${section.details.split("\n").map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>` : ""}
+
+        <div class="detail-block">
+          <h3>本单元易错点</h3>
+          <ul class="detail-points pitfalls">${unit.pitfalls.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+        </div>
+
+        <div class="detail-block">
+          <h3>关键词汇</h3>
+          <div class="glossary-grid">${glossaryPreview.map((item) => `<div class="glossary-item"><strong>${esc(item.term)}</strong><span>${esc(item.meaning)}</span></div>`).join("")}</div>
+        </div>
+
+        <div class="detail-block">
+          <h3>考前速查</h3>
+          <ul class="quick-list">${unit.quick.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+        </div>
+
+        <div class="detail-actions">
+          <a class="btn btn-primary" href="#/quiz/${esc(courseId)}" data-close-detail>刷本单元的题（${related.length} 道）→</a>
+        </div>
+      </div>
+    </div>`;
   }
 
   function renderNotes(root, data, unitId) {
@@ -151,6 +192,46 @@
 
     search.addEventListener("input", draw);
     draw();
+
+    function closeDetail() {
+      const overlay = root.querySelector(".detail-overlay");
+      if (overlay) overlay.remove();
+      document.removeEventListener("keydown", onKeydown);
+    }
+    function onKeydown(event) {
+      if (event.key === "Escape") closeDetail();
+    }
+    function openDetail(unitIdValue, sectionIndex) {
+      const unit = data.units.find((item) => item.id === unitIdValue);
+      if (!unit) return;
+      const section = unit.sections[sectionIndex];
+      if (!section) return;
+      closeDetail();
+      unit._allQuestions = data.questions.filter((q) => q.unitId === unit.id);
+      const holder = document.createElement("div");
+      holder.innerHTML = sectionDetailMarkup(unit, section, sectionIndex, courseId);
+      const overlay = holder.firstElementChild;
+      root.appendChild(overlay);
+      document.addEventListener("keydown", onKeydown);
+      overlay.addEventListener("click", (event) => {
+        if (event.target === overlay || event.target.closest(".detail-close") || event.target.closest("a[data-close-detail]")) {
+          closeDetail();
+        }
+      });
+      overlay.querySelector(".detail-close").focus();
+    }
+    content.addEventListener("click", (event) => {
+      const card = event.target.closest(".section-clickable");
+      if (card) openDetail(card.dataset.unitId, Number(card.dataset.sectionIndex));
+    });
+    content.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest(".section-clickable");
+      if (card) {
+        event.preventDefault();
+        openDetail(card.dataset.unitId, Number(card.dataset.sectionIndex));
+      }
+    });
   }
 
   function renderRecords(root, data) {
@@ -159,12 +240,12 @@
     const questions = data.questions.filter((question) => wrong[question.id]);
     const history = Storage.getHistory(courseId);
     const wrongCards = questions.map((question) => {
-      const answer = question.options.find((option) => option.id === question.answer);
-      return `<article class="card record-card"><span class="section-kicker">${esc(unitName(data, question.unitId))}</span><h3>${esc(question.stem)}</h3><p class="record-answer">正确答案：${esc(answer?.text || "—")}</p><p>${esc(question.explanation)}</p><span class="source-line">${esc(question.source)}</span><div class="button-row" style="margin-top:14px"><button class="btn btn-small btn-ghost" type="button" data-remove-wrong="${esc(question.id)}">标记已掌握</button></div></article>`;
+      const answer = question.options && question.options.find((option) => option.id === question.answer);
+      return `<article class="card record-card"><span class="section-kicker">${esc(unitName(data, question.unitId))}</span><h3>${esc(question.stem)}</h3><p class="record-answer">正确答案：${esc(answer ? answer.text : (question.reference || "—"))}</p><p>${esc(question.explanation)}</p><span class="source-line">${esc(question.source)}</span><div class="button-row" style="margin-top:14px"><button class="btn btn-small btn-ghost" type="button" data-remove-wrong="${esc(question.id)}">标记已掌握</button></div></article>`;
     }).join("");
     const historyRows = history.map((item) => `<tr><td data-label="时间">${esc(formatDate(item.completedAt))}</td><td data-label="范围">${esc(unitName(data, item.unitId))}</td><td data-label="模式">${esc(modeName(item.mode))}</td><td data-label="成绩"><strong>${item.score} / ${item.total}</strong></td><td data-label="正确率">${item.total ? Math.round(item.score / item.total * 100) : 0}%</td></tr>`).join("");
 
-    root.innerHTML = `<div class="page-heading"><div><span class="section-kicker">Your progress</span><h1>错题与记录</h1><p>只保存在当前浏览器；不同学科的记录彼此独立。</p></div><div class="button-row"><button id="export-records" class="btn btn-ghost" type="button">导出 JSON</button><button id="clear-records" class="btn btn-ghost btn-danger" type="button">清空记录</button></div></div>
+    root.innerHTML = `<div class="page-heading"><div><span class="section-kicker">Your progress</span><h1>错题与记录</h1><p>只保存在当前浏览器，并按学科分别记录。</p></div><div class="button-row"><button id="export-records" class="btn btn-ghost" type="button">导出 JSON</button><button id="clear-records" class="btn btn-ghost btn-danger" type="button">清空记录</button></div></div>
       <section aria-labelledby="wrong-title"><div class="section-heading"><div><span class="section-kicker">Mistake notebook</span><h2 id="wrong-title">错题本</h2><p>在错题重练中答对会自动移除，也可以手动标记已掌握。</p></div>${questions.length ? `<a class="btn btn-mint" href="#/quiz/${courseId}/wrong">只刷错题 (${questions.length})</a>` : ""}</div>
       <div class="record-list">${questions.length ? wrongCards : emptyState("错题本是空的", "练习中答错的题目会自动出现在这里。", `<a class="btn btn-primary" href="#/quiz/${courseId}">开始练习</a>`)}</div></section>
       <section aria-labelledby="history-title"><div class="section-heading"><div><span class="section-kicker">Session history</span><h2 id="history-title">成绩记录</h2><p>保留最近 50 次已完成的练习。</p></div></div>

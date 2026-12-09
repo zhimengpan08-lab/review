@@ -8,7 +8,9 @@
   <title>StudyHub · 多学科学习空间</title>
   <link rel="stylesheet" href="assets/app.css">
   <script defer src="data/registry.js"></script>
+  <script defer src="src/auth.js"></script>
   <script defer src="src/storage.js"></script>
+  <script defer src="src/i18n.js"></script>
   <script defer src="src/views.js"></script>
   <script defer src="src/ai.js"></script>
   <script defer src="src/quiz.js"></script>
@@ -22,7 +24,14 @@
         <span class="brand-mark" aria-hidden="true">S</span>
         <span><strong>StudyHub</strong><small>LEARN · PRACTICE · REVIEW</small></span>
       </a>
-      <nav id="primary-nav" class="primary-nav" aria-label="主导航"></nav>
+      <div class="header-tools">
+        <nav id="primary-nav" class="primary-nav" aria-label="主导航"></nav>
+        <div class="lang-switch" role="group" aria-label="题目语言 / Question language">
+          <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="account-tools" id="account-tools"></div>
+      </div>
     </div>
   </header>
   <main id="main-content" class="app-shell" tabindex="-1">
