@@ -213,6 +213,145 @@ INTMASK .FILL xBFFF`,
         reference: "AND R2, R2, R1",
         explanation: "INTMASK=xBFFF has bit 14 cleared. ANDing it with PSR clears bit 14 while preserving the other bits; writing the result back to PSR disables interrupts."
       }
+    },
+    "cps2390-reg-01": {
+      en: {
+        stem: "In the LC-3, which register holds the address of the next instruction to be executed?",
+        options: {
+          a: "The program counter (PC)",
+          b: "The instruction register (IR)",
+          c: "The memory data register (MDR)",
+          d: "General-purpose register R7"
+        },
+        explanation: "The PC always holds the address of the next instruction to fetch and execute; after the fetch it is incremented to point to the following instruction. The IR holds the instruction currently being executed."
+      }
+    },
+    "cps2390-reg-02": {
+      en: {
+        stem: "Which register holds the instruction that is currently being executed?",
+        options: {
+          a: "PC",
+          b: "IR",
+          c: "R7",
+          d: "PSR"
+        },
+        explanation: "During the fetch phase the instruction is read from memory into the IR; decode and execute use the instruction in the IR, while the PC already points to the next instruction."
+      }
+    },
+    "cps2390-reg-03": {
+      en: {
+        stem: "When JSR (jump to subroutine) is executed, where is the return address saved?",
+        options: {
+          a: "R6",
+          b: "R7",
+          c: "PC",
+          d: "IR"
+        },
+        explanation: "JSR / JSRR store the return address (the current value of PC) into R7, and the subroutine returns with RET (which is JMP R7). Note that TRAP does not use R7; it saves PC / PSR on the system stack."
+      }
+    },
+    "cps2390-reg-04": {
+      en: {
+        stem: "In LC-3 programs, which register is conventionally used as the stack pointer?",
+        options: {
+          a: "R5",
+          b: "R6",
+          c: "R7",
+          d: "R0"
+        },
+        explanation: "R6 is conventionally the stack pointer (SP); R7 is fixed as the subroutine return address; R5 is often used as a frame pointer or to hold a flag/result (for example, the comparison result in STRCMP)."
+      }
+    },
+    "cps2390-reg-05": {
+      en: {
+        stem: "Which of the following instructions does NOT update the condition codes N / Z / P after it executes?",
+        options: {
+          a: "ADD R0, R1, R2",
+          b: "LD  R0, LABEL",
+          c: "ST  R0, LABEL",
+          d: "LEA R0, LABEL"
+        },
+        explanation: "Only instructions that write a result into a general-purpose register update the condition codes: ADD / AND / NOT / LD / LDR / LDI / LEA all write a register. ST / STR write a register value to memory and do not write back a register, so N / Z / P are unchanged."
+      }
+    },
+    "cps2390-reg-06": {
+      en: {
+        stem: "If R2 contains 0, what is the state of the condition codes after executing ADD R1, R2, #0?",
+        options: {
+          a: "N = 1",
+          b: "Z = 1",
+          c: "P = 1",
+          d: "N, Z, P are all 0"
+        },
+        explanation: "ADD writes R2 + 0 into R1; the result is 0, so Z = 1, N = 0, P = 0. The condition codes reflect the most recent result written into a register."
+      }
+    },
+    "cps2390-reg-07": {
+      en: {
+        stem: "What is the state of the condition codes after executing AND R3, R3, #0?",
+        options: {
+          a: "N = 1",
+          b: "Z = 1",
+          c: "P = 1",
+          d: "They remain unchanged"
+        },
+        explanation: "ANDing any value with 0 gives 0; writing it to R3 sets Z = 1. This is the common idiom for clearing a register and setting the Z flag."
+      }
+    },
+    "cps2390-reg-08": {
+      en: {
+        stem: "To test whether a register value is negative and branch if it is, which instruction should you use?",
+        options: {
+          a: "BRz",
+          b: "BRn",
+          c: "BRp",
+          d: "BR"
+        },
+        explanation: "Condition code N = 1 means the most recent result was negative; BRn branches when N = 1. BRz corresponds to zero, BRp to positive, and BR (BRnzp) branches unconditionally."
+      }
+    },
+    "cps2390-reg-09": {
+      en: {
+        stem: "Using only one LC-3 instruction, clear R0 and set the condition code Z = 1 (with N = 0 and P = 0). Write the instruction.",
+        reference: "AND R0, R0, #0",
+        explanation: "ANDing any value with 0 yields 0; the result written to R0 sets Z = 1, which both clears R0 and updates the condition codes."
+      }
+    },
+    "cps2390-reg-10": {
+      en: {
+        stem: "After GETC (TRAP x20) reads a character from the keyboard, which register holds that character for the user program?",
+        options: {
+          a: "R0",
+          b: "R1",
+          c: "The keyboard data register KBDR",
+          d: "R7"
+        },
+        explanation: "The GETC service routine reads the character from the device register KBDR (xFE02), then copies it into R0 and returns to the user program; the user program simply uses the character in R0."
+      }
+    },
+    "cps2390-reg-11": {
+      en: {
+        stem: "In the von Neumann model, which register holds the current memory address being accessed, and which holds the data read from or written to memory?",
+        options: {
+          a: "PC and IR",
+          b: "MAR and MDR",
+          c: "IR and PC",
+          d: "MDR and MAR"
+        },
+        explanation: "MAR (Memory Address Register) holds the address to access, and MDR (Memory Data Register) holds the data read from or written to memory. PC holds the instruction address and IR holds the current instruction; do not confuse them."
+      }
+    },
+    "cps2390-reg-12": {
+      en: {
+        stem: "When a TRAP instruction transfers control to an OS service routine, what does the hardware push onto the system stack to save?",
+        options: {
+          a: "R7 and R6",
+          b: "PC and PSR",
+          c: "R0 and R1",
+          d: "MAR and MDR"
+        },
+        explanation: "TRAP (as well as interrupts) causes the hardware to push the current PC and PSR onto the system stack, switch to supervisor mode, and jump through the vector; on return, RTI pops PSR and PC back. This differs from JSR, which saves the return address in R7."
+      }
     }
   };
 

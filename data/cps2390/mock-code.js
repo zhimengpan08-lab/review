@@ -215,6 +215,156 @@ INTMASK .FILL xBFFF`,
       reference: "AND R2, R2, R1",
       explanation: "INTMASK=xBFFF 的 bit14 为 0；与 PSR 相与后 bit14 被清零、其余位保留，写回 PSR 即禁止中断。",
       source: "PPT · 自编模拟题（非原卷） · Ch9"
+    },
+    {
+      id: "cps2390-reg-01", unitId: "ch5", category: "courseware",
+      stem: "在 LC-3 中，保存“下一条将要执行指令的地址”的寄存器是：",
+      options: [
+        { id: "a", text: "程序计数器 PC" },
+        { id: "b", text: "指令寄存器 IR" },
+        { id: "c", text: "存储器数据寄存器 MDR" },
+        { id: "d", text: "通用寄存器 R7" }
+      ],
+      answer: "a",
+      explanation: "PC 始终保存下一条要取指执行的指令地址；取指完成后 PC 会自增，指向下一条。IR 保存的是当前正在执行的指令。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-02", unitId: "ch5", category: "courseware",
+      stem: "保存“当前正在执行的指令”的寄存器是：",
+      options: [
+        { id: "a", text: "PC" },
+        { id: "b", text: "IR" },
+        { id: "c", text: "R7" },
+        { id: "d", text: "PSR" }
+      ],
+      answer: "b",
+      explanation: "取指阶段把指令从内存读到 IR，译码与执行阶段都使用 IR 中的指令；此时 PC 已经指向了下一条指令。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-03", unitId: "ch5", category: "courseware",
+      stem: "执行 JSR（跳转到子程序）时，返回地址被保存在哪个寄存器中？",
+      options: [
+        { id: "a", text: "R6" },
+        { id: "b", text: "R7" },
+        { id: "c", text: "PC" },
+        { id: "d", text: "IR" }
+      ],
+      answer: "b",
+      explanation: "JSR / JSRR 会把返回地址（PC 的当前值）存入 R7，子程序结束用 RET（即 JMP R7）返回。注意 TRAP 不用 R7，而是用系统栈保存 PC / PSR。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-04", unitId: "ch5", category: "courseware",
+      stem: "在 LC-3 程序中，通常约定用作栈指针（stack pointer）的寄存器是：",
+      options: [
+        { id: "a", text: "R5" },
+        { id: "b", text: "R6" },
+        { id: "c", text: "R7" },
+        { id: "d", text: "R0" }
+      ],
+      answer: "b",
+      explanation: "R6 常被约定为栈指针 SP；R7 固定用作子程序返回地址；R5 常被用作帧指针或存放标志结果（例如 STRCMP 中存放比较结果）。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-05", unitId: "ch5", category: "courseware",
+      stem: "下列哪条指令执行后，不会更新条件码 N / Z / P？",
+      options: [
+        { id: "a", text: "ADD R0, R1, R2" },
+        { id: "b", text: "LD  R0, LABEL" },
+        { id: "c", text: "ST  R0, LABEL" },
+        { id: "d", text: "LEA R0, LABEL" }
+      ],
+      answer: "c",
+      explanation: "只有把结果写入通用寄存器的指令才会更新条件码：ADD / AND / NOT / LD / LDR / LDI / LEA 都会写寄存器。ST / STR 把寄存器内容写到内存，不写回寄存器，所以不改 N / Z / P。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-06", unitId: "ch5", category: "courseware",
+      stem: "若 R2 的值为 0，执行 ADD R1, R2, #0 之后，条件码的状态是：",
+      options: [
+        { id: "a", text: "N = 1" },
+        { id: "b", text: "Z = 1" },
+        { id: "c", text: "P = 1" },
+        { id: "d", text: "N、Z、P 都为 0" }
+      ],
+      answer: "b",
+      explanation: "ADD 把 R2 + 0 写入 R1，结果为 0，因此 Z = 1、N = 0、P = 0。条件码反映的是“最近一次写入寄存器的结果”。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-07", unitId: "ch5", category: "courseware",
+      stem: "执行 AND R3, R3, #0 之后，条件码的状态是：",
+      options: [
+        { id: "a", text: "N = 1" },
+        { id: "b", text: "Z = 1" },
+        { id: "c", text: "P = 1" },
+        { id: "d", text: "保持不变" }
+      ],
+      answer: "b",
+      explanation: "任何数与 0 按位与结果都是 0，写入 R3 后 Z = 1。这也是“清零一个寄存器并设置 Z 标志”的常用写法。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-08", unitId: "ch5", category: "courseware",
+      stem: "想判断某寄存器中的值是否为负数，若为负则跳转，应使用：",
+      options: [
+        { id: "a", text: "BRz" },
+        { id: "b", text: "BRn" },
+        { id: "c", text: "BRp" },
+        { id: "d", text: "BR" }
+      ],
+      answer: "b",
+      explanation: "条件码 N = 1 表示最近结果为负；BRn 在 N = 1 时跳转。BRz 对应零，BRp 对应正，BR（即 BRnzp）无条件跳转。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-09", unitId: "ch5", category: "courseware", type: "short", input: true,
+      stem: "只用一条 LC-3 指令，把 R0 清零，并使条件码 Z = 1（N = 0、P = 0）。写出该指令。",
+      reference: "AND R0, R0, #0",
+      explanation: "任何数与 0 按位与都得 0，结果写入 R0 后 Z 置 1，达到“清零 + 设置条件码”的目的。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-10", unitId: "ch5", category: "courseware",
+      stem: "执行 GETC（TRAP x20）从键盘读入一个字符后，该字符被放在哪个寄存器中？",
+      options: [
+        { id: "a", text: "R0" },
+        { id: "b", text: "R1" },
+        { id: "c", text: "键盘数据寄存器 KBDR" },
+        { id: "d", text: "R7" }
+      ],
+      answer: "a",
+      explanation: "GETC 服务例程先从设备寄存器 KBDR（xFE02）读取字符，再把它复制到 R0 返回给用户程序；用户程序只需使用 R0 中的字符。",
+      source: "PPT · 自编模拟题（非原卷） · Ch5"
+    },
+    {
+      id: "cps2390-reg-11", unitId: "ch4", category: "courseware",
+      stem: "在冯·诺依曼模型中，保存“当前访存地址”的寄存器和保存“读出或写入数据”的寄存器分别是：",
+      options: [
+        { id: "a", text: "PC 与 IR" },
+        { id: "b", text: "MAR 与 MDR" },
+        { id: "c", text: "IR 与 PC" },
+        { id: "d", text: "MDR 与 MAR" }
+      ],
+      answer: "b",
+      explanation: "MAR（Memory Address Register）放要访问的地址，MDR（Memory Data Register）放从内存读出或要写入的数据。PC 存指令地址，IR 存当前指令，不要混淆。",
+      source: "PPT · 自编模拟题（非原卷） · Ch4"
+    },
+    {
+      id: "cps2390-reg-12", unitId: "ch9", category: "courseware",
+      stem: "执行 TRAP 指令进入 OS 服务例程时，硬件会把哪些内容压入系统栈保存？",
+      options: [
+        { id: "a", text: "R7 与 R6" },
+        { id: "b", text: "PC 与 PSR" },
+        { id: "c", text: "R0 与 R1" },
+        { id: "d", text: "MAR 与 MDR" }
+      ],
+      answer: "b",
+      explanation: "TRAP（以及中断）由硬件把当前的 PC 和 PSR 压入系统栈，切换到 supervisor mode 后按向量跳转；返回时 RTI 从系统栈弹出 PSR 和 PC。这与 JSR 用 R7 保存返回地址不同。",
+      source: "PPT · 自编模拟题（非原卷） · Ch9"
     }
   ]));
 })();
